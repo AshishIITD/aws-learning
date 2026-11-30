@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Secrets & AWS Keys (NEVER commit these)
+*.pem
+*.ppk
+*.key
+.env
+.env.*
+credentials
+aws-exports.js
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Terraform / IaC
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.aws-sam/
+samconfig.toml
