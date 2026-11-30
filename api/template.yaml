@@ -1,0 +1,50 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Free-Tier Serverless API deployed via Git Flow + GitHub Actions
+
+Parameters:
+  StageName:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - prod
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 128
+    Runtime: python3.12
+
+Resources:
+  LearningHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+
+  LearningApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handler.lambda_handler
+      Environment:
+        Variables:
+          STAGE: !Ref StageName
+      Events:
+        HealthCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LearningHttpApi
+            Path: /health
+            Method: GET
+        HelloEndpoint:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LearningHttpApi
+            Path: /hello
+            Method: GET
+
+Outputs:
+  ApiUrl:
+    Description: Live API Gateway endpoint URL
+    Value: !Sub "https://${LearningHttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
